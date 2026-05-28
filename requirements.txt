@@ -1,0 +1,21 @@
+# Python dependencies for this repo (ROS 2 packages live in this workspace).
+#
+# Notes:
+# - ROS 2 dependencies such as rclpy, geometry_msgs, std_msgs, std_srvs, etc.
+#   are expected to come from your ROS 2 Jazzy installation (after sourcing
+#   /opt/ros/jazzy/setup.bash), not from pip.
+# - Install with: python3 -m pip install -r requirements.txt
+
+numpy
+
+# sim_bridge pygame visualizer
+pygame
+
+# gui_controller (ROS2 + PyQt6 GUI)
+PyQt6
+
+# serial_driver
+pyserial
+
+# Optional (dev/tests)
+# pytest
