@@ -1,0 +1,199 @@
+# ============================================================================
+# ROS 2 workspace (src/) — comprehensive .gitignore
+# Purpose: commit only source + configs you *intend* to share.
+# Covers: colcon/ament build artifacts, Python caches, CMake artifacts, IDE files,
+# logs, test outputs, and common ROS bag recordings.
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# colcon / ament build artifacts (workspace-level)
+# ----------------------------------------------------------------------------
+/build/
+/install/
+/log/
+
+# colcon also creates these in build/install sometimes (belt-and-suspenders)
+**/colcon_build.rc
+**/colcon_command_prefix_*.sh
+**/colcon_command_prefix_*.sh.env
+
+# Package-level build artifacts (some packages keep their own build tree)
+**/build/
+**/install/
+**/log/
+
+# ----------------------------------------------------------------------------
+# ROS 2 bag recordings / runtime dumps (often huge)
+# ----------------------------------------------------------------------------
+rosbag2_*/
+*.db3
+*.mcap
+*.bag
+*.bag.active
+
+# ----------------------------------------------------------------------------
+# Python bytecode / caches
+# ----------------------------------------------------------------------------
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# ----------------------------------------------------------------------------
+# Python virtual environments / env files
+# ----------------------------------------------------------------------------
+.venv/
+venv/
+ENV/
+.env/
+.env.*
+
+# Keep env templates if you use them
+!.env.example
+!.env.sample
+!.env.template
+
+# ----------------------------------------------------------------------------
+# Secrets / credentials (generally never commit)
+# ----------------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.pkcs12
+*.jks
+*.keystore
+*.kdbx
+
+# SSH keys
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# Common secret file naming
+secrets.*
+*.secret
+*.secrets
+.secrets/
+
+# ----------------------------------------------------------------------------
+# Python packaging / build
+# ----------------------------------------------------------------------------
+*.egg-info/
+.eggs/
+dist/
+wheelhouse/
+*.whl
+pip-wheel-metadata/
+
+# ----------------------------------------------------------------------------
+# Tests / coverage
+# ----------------------------------------------------------------------------
+.pytest_cache/
+**/.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+junit.xml
+
+# ----------------------------------------------------------------------------
+# Linters / type checkers / tooling caches
+# ----------------------------------------------------------------------------
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+.pylint.d/
+.hypothesis/
+.tox/
+.nox/
+
+# ----------------------------------------------------------------------------
+# C/C++ / CMake / build system artifacts
+# Note: most of these live under build/ already, but sometimes appear elsewhere.
+# ----------------------------------------------------------------------------
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+**/CMakeCache.txt
+**/CMakeFiles/
+**/cmake_install.cmake
+**/Makefile
+**/compile_commands.json
+
+# ----------------------------------------------------------------------------
+# Generated code / intermediate artifacts (ROS interfaces)
+# Usually generated into build/, but keep these ignores for safety.
+# ----------------------------------------------------------------------------
+**/rosidl_generator_*/
+**/rosidl_typesupport_*/
+**/rosidl_adapter__arguments__*.json
+**/rosidl_*__arguments*.json
+
+# ----------------------------------------------------------------------------
+# ament_cmake / ament_package generated folders
+# (if these show up outside build/, they are almost always generated)
+# ----------------------------------------------------------------------------
+ament_cmake_core/
+ament_cmake_export_dependencies/
+ament_cmake_export_include_directories/
+ament_cmake_export_interfaces/
+ament_cmake_export_libraries/
+ament_cmake_export_link_flags/
+ament_cmake_export_targets/
+ament_cmake_python/
+ament_cmake_test/
+ament_package/
+**/ament_cmake_core/
+**/ament_cmake_export_dependencies/
+**/ament_cmake_export_include_directories/
+**/ament_cmake_export_interfaces/
+**/ament_cmake_export_libraries/
+**/ament_cmake_export_link_flags/
+**/ament_cmake_export_targets/
+**/ament_cmake_python/
+**/ament_cmake_test/
+**/ament_package/
+
+# ----------------------------------------------------------------------------
+# Editors / IDEs
+# ----------------------------------------------------------------------------
+.vscode/
+*.code-workspace
+.idea/
+
+# ----------------------------------------------------------------------------
+# OS / misc junk
+# ----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# Logs (keep real source logs if you intentionally commit them)
+*.log
+
+# Temporary / swap / backup files
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# ----------------------------------------------------------------------------
+# Python / ROS tooling caches
+# ----------------------------------------------------------------------------
+.cache/
+**/.cache/
+
+# ----------------------------------------------------------------------------
+# Optional exceptions
+# If you DO want to commit certain editor configs, uncomment as needed:
+# !.vscode/extensions.json
+# !.vscode/settings.json
+# ----------------------------------------------------------------------------

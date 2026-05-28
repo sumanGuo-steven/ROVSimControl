@@ -1,0 +1,104 @@
+# -----------------------------------------------------------------------------
+# ROS 2 / colcon build artifacts
+# -----------------------------------------------------------------------------
+/build/
+/install/
+/log/
+
+# Optional: ROS 2 bag recordings
+/rosbag2_*/
+*.db3
+*.mcap
+
+# -----------------------------------------------------------------------------
+# Python bytecode / caches
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# -----------------------------------------------------------------------------
+# Python packaging / build
+# -----------------------------------------------------------------------------
+*.egg-info/
+.eggs/
+dist/
+build/
+wheelhouse/
+*.whl
+pip-wheel-metadata/
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+ENV/
+.env/
+
+# -----------------------------------------------------------------------------
+# Test / coverage
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+junit.xml
+
+# -----------------------------------------------------------------------------
+# Linters / type checkers / tooling
+# -----------------------------------------------------------------------------
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+.pylint.d/
+
+# -----------------------------------------------------------------------------
+# Editors / IDEs
+# -----------------------------------------------------------------------------
+.vscode/
+*.code-workspace
+
+# JetBrains
+.idea/
+
+# -----------------------------------------------------------------------------
+# OS / misc junk
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary / swap files
+*~
+*.swp
+*.swo
+*.tmp
+
+# -----------------------------------------------------------------------------
+# CMake / compile databases (sometimes generated when building packages)
+# -----------------------------------------------------------------------------
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# -----------------------------------------------------------------------------
+# ROS / ament specific
+# -----------------------------------------------------------------------------
+ament_cmake_core/
+ament_cmake_export_dependencies/
+ament_cmake_export_include_directories/
+ament_cmake_export_interfaces/
+ament_cmake_export_libraries/
+ament_cmake_export_link_flags/
+ament_cmake_export_targets/
+ament_cmake_python/
+ament_cmake_test/
+ament_package/
