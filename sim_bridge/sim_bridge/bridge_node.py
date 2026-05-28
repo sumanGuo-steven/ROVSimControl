@@ -20,6 +20,7 @@ import math
 import rclpy
 from rclpy.node import Node
 from custom_msgs.msg import ThrustTorque, DvlData, ImuData
+from geometry_msgs.msg import Pose
 
 
 class SimBridgeNode(Node):
@@ -52,7 +53,7 @@ class SimBridgeNode(Node):
         self.y = float(self.get_parameter('init_y').value)
         self.yaw = float(self.get_parameter('init_yaw').value)
         self.body_vx = 0.0  # 体坐标系 X 轴线速度 (m/s)
-        self.body_vy = 0.0  # 体坐标系 Y 轴线速度 (m/s)（每步强制清零，无侧滑）
+        self.body_vy = 0.0  # 体坐标系 Y 轴线速度 (m/s)（允许侧滑，参与积分）
         self.omega = 0.0    # 绕 Z 轴角速度 (rad/s)
 
         # ---------------------------------------------------------------------
@@ -76,6 +77,7 @@ class SimBridgeNode(Node):
         # ---------------------------------------------------------------------
         self.dvl_pub = self.create_publisher(DvlData, '/sim_dvl', 10)
         self.imu_pub = self.create_publisher(ImuData, '/sim_imu', 10)
+        self.ground_truth_pub = self.create_publisher(Pose, '/sim_ground_truth', 10)
 
         # ---------------------------------------------------------------------
         # 50Hz 定时器：驱动物理积分和传感器数据发布
@@ -165,9 +167,6 @@ class SimBridgeNode(Node):
         self.body_vy += body_ay * dt
         self.omega += alpha * dt
 
-        # 非完整约束：turtlesim 不能侧滑，强制清零体坐标系 Y 速度，
-        # 让 DVL 反馈与下游 turtlesim_cmd_vel_bridge 对齐（后者会丢弃 vy）。
-        self.body_vy = 0.0
 
         # ------------------------------------------------------------------
         # 步骤 5：积分更新偏航角 (Yaw)
@@ -211,6 +210,17 @@ class SimBridgeNode(Node):
         imu_msg.linear_accel_y = body_ay
         imu_msg.angular_velocity = self.omega
         self.imu_pub.publish(imu_msg)
+
+        # ------------------------------------------------------------------
+        # 发布 /sim_ground_truth（真实绝对坐标，含侧滑）
+        # yaw 编码为绕 Z 轴四元数：q = [0, 0, sin(yaw/2), cos(yaw/2)]
+        # ------------------------------------------------------------------
+        gt_msg = Pose()
+        gt_msg.position.x = self.x
+        gt_msg.position.y = self.y
+        gt_msg.orientation.z = math.sin(self.yaw / 2.0)
+        gt_msg.orientation.w = math.cos(self.yaw / 2.0)
+        self.ground_truth_pub.publish(gt_msg)
 
         # ------------------------------------------------------------------
         # 步骤 9：终端日志

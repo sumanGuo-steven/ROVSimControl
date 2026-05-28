@@ -6,19 +6,38 @@
 
 ## 0. 先理解整体链路
 
-你最终看到的“小海龟运动”，来自下面这条链路：
+系统现在有**两套可视化方案**，推荐用新的 Pygame 节点：
 
-- `control_node/controller_node`：根据传感器反馈算控制量，发布 `/sim_thrust`
-- `sim_bridge/sim_bridge_node`：订阅 `/sim_thrust` 做物理积分，发布 `/sim_dvl`、`/sim_imu`
-- `sim_bridge/turtlesim_cmd_vel_bridge`：把 `/sim_dvl`+`/sim_imu` 转成 `/turtle1/cmd_vel`
-- `turtlesim_node`：订阅 `/turtle1/cmd_vel` 画出乌龟
+### 方案 A（推荐）：Pygame 全向可视化
+
+```
+controller_node  ──/sim_thrust──►  sim_bridge_node  ──/sim_ground_truth──►  pygame_visualizer
+                                        │
+                                   /sim_dvl, /sim_imu
+                                        │
+                                   controller_node（传感器反馈）
+```
+
+- `sim_bridge_node` 的物理引擎**已解除非完整约束**，侧向速度 `body_vy` 真实积分，ROV 转弯时有真实的**侧滑漂移**。
+- `sim_bridge_node` 同时发布 `/sim_ground_truth`（`geometry_msgs/Pose`），包含含侧滑的真实绝对坐标。
+- `pygame_visualizer` 订阅 `/sim_ground_truth`，弹出独立窗口，实时绘制 ROV 矩形、方向箭头和轨迹尾迹。
+
+### 方案 B（兼容旧方式）：turtlesim 可视化
+
+```
+controller_node  ──/sim_thrust──►  sim_bridge_node  ──/sim_dvl,/sim_imu──►  turtlesim_cmd_vel_bridge  ──►  turtlesim_node
+```
+
+- 注意：turtlesim 不支持侧滑，`turtlesim_cmd_vel_bridge` 会丢弃 `velocity_y` 分量，**无法直观地看到甩尾效果**。
+
+---
 
 控制相关的两个 service：
-- `/set_target`（`custom_msgs/srv/SetTarget`）：下发目标点 (x, y)，并强制切回“去目标点”模式
+- `/set_target`（`custom_msgs/srv/SetTarget`）：下发目标点 (x, y)，并强制切回”去目标点”模式
 - `/set_mode`（`std_srvs/srv/SetBool`）：直接切换模式（true=转圈，false=去目标点）
 
 补充：`controller_node` 默认行为是**到达目标点/超时后自动切到转圈模式**。
-如果你希望“到点后停住，不自动转圈”，可以把参数关掉：
+如果你希望”到点后停住，不自动转圈”，可以把参数关掉：
 
 ```bash
 ros2 param set /controller_node auto_circle_on_arrival false
@@ -41,22 +60,16 @@ source install/setup.bash
 确认包可见：
 
 ```bash
-ros2 pkg list | grep -E "control_node|sim_bridge|custom_msgs"
+ros2 pkg list | grep -E “control_node|sim_bridge|custom_msgs”
 ```
 
 ---
 
-## 2. 启动（推荐 4 个终端）
+## 2. 启动
 
-### 终端 A：启动 turtlesim
+### 方案 A：Pygame 图形化节点（推荐，3 个终端）
 
-```bash
-source /opt/ros/jazzy/setup.bash
-source ~/ros2_ws/install/setup.bash
-ros2 run turtlesim turtlesim_node
-```
-
-### 终端 B：启动物理仿真 sim_bridge
+#### 终端 A：启动物理仿真 sim_bridge
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -64,7 +77,7 @@ source ~/ros2_ws/install/setup.bash
 ros2 run sim_bridge sim_bridge_node
 ```
 
-### 终端 C：启动控制器 controller_node
+#### 终端 B：启动控制器 controller_node
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -72,7 +85,62 @@ source ~/ros2_ws/install/setup.bash
 ros2 run control_node controller_node
 ```
 
-### 终端 D：启动 turtlesim 适配器
+#### 终端 C：启动 Pygame 可视化窗口
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 run sim_bridge pygame_visualizer
+```
+
+启动后会弹出一个 900×700 的窗口，显示 ROV 实时位置和轨迹尾迹。
+
+**窗口快捷键：**
+- `C`：清除轨迹
+- `Q` 或点击关闭按钮：退出可视化节点
+
+**窗口说明：**
+- 蓝色矩形 + 黄色箭头：ROV 当前位置和朝向
+- 绿色折线：历史轨迹（最多 3000 个点）
+- 左上角 HUD：实时显示 x、y、yaw 数值
+- 坐标系以 ROV 当前位置为中心，比例尺 50px/m，Y 轴向上与 ROS 一致
+
+启动后确认数据正常：
+
+```bash
+ros2 topic list | grep -E “/sim_thrust|/sim_dvl|/sim_imu|/sim_ground_truth”
+ros2 topic echo /sim_ground_truth --once
+```
+
+---
+
+### 方案 B：turtlesim 可视化（旧方式，4 个终端）
+
+#### 终端 A：启动 turtlesim
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 run turtlesim turtlesim_node
+```
+
+#### 终端 B：启动物理仿真 sim_bridge
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 run sim_bridge sim_bridge_node
+```
+
+#### 终端 C：启动控制器 controller_node
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 run control_node controller_node
+```
+
+#### 终端 D：启动 turtlesim 适配器
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -83,7 +151,7 @@ ros2 run sim_bridge turtlesim_cmd_vel_bridge
 启动后你可以用下面命令确认话题都有数据：
 
 ```bash
-ros2 topic list | grep -E "/sim_thrust|/sim_dvl|/sim_imu|/turtle1/cmd_vel"
+ros2 topic list | grep -E “/sim_thrust|/sim_dvl|/sim_imu|/turtle1/cmd_vel”
 ```
 
 ---
@@ -232,7 +300,29 @@ ros2 node list | grep controller_node
 ros2 service list | grep -E "set_target|set_mode"
 ```
 
-### 6.2 乌龟不动
+### 6.2 Pygame 窗口不动 / 没有轨迹
+
+按顺序检查：
+
+1) `/sim_ground_truth` 是否有数据（sim_bridge_node 必须在跑）：
+```bash
+ros2 topic echo /sim_ground_truth --once
+```
+
+2) `/sim_dvl`、`/sim_imu` 是否有数据：
+```bash
+ros2 topic echo /sim_dvl --once
+ros2 topic echo /sim_imu --once
+```
+
+3) `/sim_thrust` 是否有数据（控制器是否在发推力）：
+```bash
+ros2 topic echo /sim_thrust --once
+```
+
+如果只启动了 `controller_node`，但没启动 `sim_bridge_node`，那么 `/sim_dvl`/`/sim_imu`/`/sim_ground_truth` 都不会更新，Pygame 窗口会显示 ROV 停在原点不动。
+
+### 6.3 乌龟不动（turtlesim 方案）
 
 按顺序检查：
 
@@ -258,12 +348,29 @@ ros2 topic echo /sim_thrust --once
 
 ## 7. 快速操作清单（背下来就够用）
 
+**启动（Pygame 方案，3 条命令分 3 个终端）：**
+```bash
+ros2 run sim_bridge sim_bridge_node
+ros2 run control_node controller_node
+ros2 run sim_bridge pygame_visualizer
+```
+
+**控制指令：**
 - 下发目标：
   - `ros2 service call /set_target custom_msgs/srv/SetTarget "{x: 1.0, y: 9.0}"`
 - 切转圈：
   - `ros2 service call /set_mode std_srvs/srv/SetBool "{data: true}"`
 - 切回去目标：
   - `ros2 service call /set_mode std_srvs/srv/SetBool "{data: false}"`
+
+**Pygame 窗口快捷键：**
+- `C`：清除轨迹历史
+- `Q`：退出可视化
+
+**确认侧滑生效（`velocity_y` 不再全为 0）：**
+```bash
+ros2 topic echo /sim_dvl
+```
 
 ---
 

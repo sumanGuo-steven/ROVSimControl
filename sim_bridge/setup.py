@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'sim_bridge_node = sim_bridge.bridge_node:main',
             'turtlesim_cmd_vel_bridge = sim_bridge.turtlesim_cmd_vel_bridge:main',
+            'pygame_visualizer = sim_bridge.pygame_visualizer:main',
         ],
     },
 )
